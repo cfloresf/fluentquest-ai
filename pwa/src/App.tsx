@@ -268,14 +268,23 @@ export default function App() {
 
 function PlacementScreen({ user, apiKey, onDone, onBack }: { user: UserProfile; apiKey: string; onDone: (u: UserProfile) => void; onBack: () => void }) {
   const [loading, setLoading] = useState(true);
+  const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState('');
   const [theme, setTheme] = useState('');
   const [questions, setQuestions] = useState<PlacementQuestion[]>([]);
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [answers, setAnswers] = useState<{ questionId: number; cefr: string; type: string; targetSkillId: string; isCorrect: boolean }[]>([]);
-  const [summary, setSummary] = useState('');
-  const [finalCefr, setFinalCefr] = useState('');
+  const [result, setResult] = useState<{
+    finalCefr: string;
+    summary: string;
+    xpEarned: number;
+    correct: number;
+    byType: Record<string, { correct: number; total: number }>;
+    byCefr: Record<string, { correct: number; total: number }>;
+    studyPlanPreview: { skillId: string; focusType: string; reasonEs: string }[];
+    updatedUser: UserProfile;
+  } | null>(null);
 
   useEffect(() => {
     generatePlacementTest(apiKey, master)
@@ -285,17 +294,31 @@ function PlacementScreen({ user, apiKey, onDone, onBack }: { user: UserProfile; 
   }, [apiKey]);
 
   const finish = async (allAnswers: typeof answers) => {
-    setLoading(true);
+    setAnalyzing(true);
     try {
       const plan = await generateStudyPlan(apiKey, user, master, allAnswers);
       const correct = allAnswers.filter((a) => a.isCorrect).length;
-      const newXp = user.xp + 100 + correct * 10;
+      const xpEarned = 100 + correct * 10;
+      const newXp = user.xp + xpEarned;
+
+      // Score by type and by CEFR level
+      const byType: Record<string, { correct: number; total: number }> = {};
+      const byCefr: Record<string, { correct: number; total: number }> = {};
+      for (const a of allAnswers) {
+        if (!byType[a.type]) byType[a.type] = { correct: 0, total: 0 };
+        byType[a.type].total++;
+        if (a.isCorrect) byType[a.type].correct++;
+        if (!byCefr[a.cefr]) byCefr[a.cefr] = { correct: 0, total: 0 };
+        byCefr[a.cefr].total++;
+        if (a.isCorrect) byCefr[a.cefr].correct++;
+      }
+
       const newProgress = { ...user.progress };
       for (const s of plan.initialSkillScores) {
         const cefr = allSkills.find((x) => x.skill.id === s.skillId)?.cefr || plan.determinedCefr;
         newProgress[s.skillId] = { skillId: s.skillId, cefr, masteryScore: s.masteryScore, status: s.status, mistakesCount: 0, speakingCompleted: false };
       }
-      const updated: UserProfile = {
+      const updatedUser: UserProfile = {
         ...user,
         cefrLevel: plan.determinedCefr,
         xp: newXp,
@@ -304,23 +327,161 @@ function PlacementScreen({ user, apiKey, onDone, onBack }: { user: UserProfile; 
         progress: newProgress,
         studyPlan: plan.studyPlan.map((p) => ({ ...p, completed: false })),
       };
-      upsertUser(updated);
-      setFinalCefr(plan.determinedCefr);
-      setSummary(plan.diagnosticSummaryEs);
+      upsertUser(updatedUser);
+      setResult({
+        finalCefr: plan.determinedCefr,
+        summary: plan.diagnosticSummaryEs,
+        xpEarned,
+        correct,
+        byType,
+        byCefr,
+        studyPlanPreview: plan.studyPlan.slice(0, 4),
+        updatedUser,
+      });
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Error');
+      setError(e instanceof Error ? e.message : 'Error al analizar resultados.');
     } finally {
-      setLoading(false);
+      setAnalyzing(false);
     }
   };
 
-  if (summary) {
+  // ── RESULTS SCREEN ──
+  if (result) {
+    const cefrColors: Record<string, string> = { A1: '#00E676', A2: '#00E5FF', B1: '#7C4DFF', B2: '#FFB300', C1: '#FF5252', C2: '#FF4081' };
+    const typeLabels: Record<string, string> = { LISTENING: '🎧 Listening', COMPREHENSION: '📖 Comprensión', GRAMMAR: '✍️ Gramática', VOCABULARY: '💬 Vocabulario' };
+    const focusColors: Record<string, string> = { REINFORCE: '#FFB300', NEW_UNLOCK: '#00E676', SPEAKING_BOOST: '#7C4DFF' };
+    const totalQ = result.correct + (20 - result.correct);
+    const pct = Math.round((result.correct / totalQ) * 100);
+
     return (
-      <div className="app-shell" style={{ justifyContent: 'center', textAlign: 'center', gap: 14 }}>
-        <div style={{ color: 'var(--muted)', fontSize: 12, letterSpacing: 2 }}>¡NIVEL DETECTADO!</div>
-        <div style={{ fontSize: 54, fontWeight: 900, color: 'var(--emerald)' }}>{finalCefr}</div>
-        <div className="glass-card" style={{ textAlign: 'left', fontSize: 14, lineHeight: 1.5 }}>{summary}</div>
-        <button className="neon-btn" onClick={() => onDone(getActiveUser()!)}>VER MI PLAN DE ESTUDIO</button>
+      <div className="app-shell" style={{ gap: 14, overflowY: 'auto' }}>
+        {/* Header */}
+        <div style={{ textAlign: 'center', paddingTop: 8 }}>
+          <div style={{ fontSize: 11, color: 'var(--muted)', letterSpacing: 2, marginBottom: 6 }}>EVALUACIÓN COMPLETADA</div>
+          <div style={{
+            display: 'inline-block',
+            padding: '10px 28px',
+            borderRadius: 20,
+            background: `${cefrColors[result.finalCefr] || '#00E5FF'}22`,
+            border: `2px solid ${cefrColors[result.finalCefr] || '#00E5FF'}`,
+            marginBottom: 4
+          }}>
+            <span style={{ fontSize: 48, fontWeight: 900, color: cefrColors[result.finalCefr] || '#00E5FF' }}>{result.finalCefr}</span>
+          </div>
+          <div style={{ fontSize: 13, color: 'var(--muted)' }}>Tu nivel CEFR actual</div>
+        </div>
+
+        {/* Score summary */}
+        <div className="glass-card" style={{ display: 'flex', justifyContent: 'space-around', textAlign: 'center' }}>
+          <div>
+            <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--emerald)' }}>{result.correct}/20</div>
+            <div style={{ fontSize: 11, color: 'var(--muted)' }}>Respuestas correctas</div>
+          </div>
+          <div style={{ width: 1, background: 'var(--border)' }} />
+          <div>
+            <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--cyan)' }}>{pct}%</div>
+            <div style={{ fontSize: 11, color: 'var(--muted)' }}>Precisión global</div>
+          </div>
+          <div style={{ width: 1, background: 'var(--border)' }} />
+          <div>
+            <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--gold)' }}>+{result.xpEarned}</div>
+            <div style={{ fontSize: 11, color: 'var(--muted)' }}>XP ganados</div>
+          </div>
+        </div>
+
+        {/* Diagnostic text */}
+        <div className="glass-card" style={{ borderColor: 'rgba(0,229,255,0.3)' }}>
+          <div style={{ fontSize: 11, color: 'var(--cyan)', fontWeight: 800, marginBottom: 6 }}>📊 DIAGNÓSTICO IA PERSONALIZADO</div>
+          <div style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--text)' }}>{result.summary}</div>
+        </div>
+
+        {/* Score by skill type */}
+        <div className="glass-card">
+          <div style={{ fontSize: 11, color: 'var(--violet)', fontWeight: 800, marginBottom: 10 }}>RENDIMIENTO POR HABILIDAD</div>
+          {Object.entries(result.byType).map(([type, { correct: c, total: t }]) => {
+            const typePct = Math.round((c / t) * 100);
+            const barColor = typePct >= 75 ? '#00E676' : typePct >= 50 ? '#FFB300' : '#FF5252';
+            return (
+              <div key={type} style={{ marginBottom: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+                  <span style={{ color: 'var(--text)', fontWeight: 600 }}>{typeLabels[type] || type}</span>
+                  <span style={{ color: barColor, fontWeight: 700 }}>{c}/{t} ({typePct}%)</span>
+                </div>
+                <div style={{ height: 7, background: 'var(--border)', borderRadius: 4, overflow: 'hidden' }}>
+                  <div style={{ width: `${typePct}%`, height: '100%', background: barColor, borderRadius: 4, transition: 'width 0.6s ease' }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Score by CEFR level */}
+        <div className="glass-card">
+          <div style={{ fontSize: 11, color: 'var(--gold)', fontWeight: 800, marginBottom: 10 }}>RENDIMIENTO POR NIVEL CEFR</div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {(['A1','A2','B1','B2','C1','C2']).map((lvl) => {
+              const d = result.byCefr[lvl];
+              if (!d) return null;
+              const lvlPct = Math.round((d.correct / d.total) * 100);
+              const isCurrentCefr = lvl === result.finalCefr;
+              return (
+                <div key={lvl} style={{
+                  flex: '1 1 80px',
+                  textAlign: 'center',
+                  padding: '10px 6px',
+                  borderRadius: 12,
+                  border: `1.5px solid ${isCurrentCefr ? cefrColors[lvl] : 'var(--border)'}`,
+                  background: isCurrentCefr ? `${cefrColors[lvl]}18` : 'transparent'
+                }}>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: cefrColors[lvl] || '#fff' }}>{lvl}</div>
+                  <div style={{ fontSize: 18, fontWeight: 900, color: lvlPct >= 70 ? '#00E676' : '#FF5252' }}>{lvlPct}%</div>
+                  <div style={{ fontSize: 10, color: 'var(--muted)' }}>{d.correct}/{d.total}</div>
+                  {isCurrentCefr && <div style={{ fontSize: 9, color: cefrColors[lvl], fontWeight: 700, marginTop: 2 }}>TU NIVEL</div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Study plan preview */}
+        {result.studyPlanPreview.length > 0 && (
+          <div className="glass-card">
+            <div style={{ fontSize: 11, color: 'var(--emerald)', fontWeight: 800, marginBottom: 10 }}>📚 PRIMEROS PASOS DE TU PLAN DE ESTUDIOS</div>
+            {result.studyPlanPreview.map((item, i) => {
+              const found = allSkills.find((s) => s.skill.id === item.skillId);
+              const col = focusColors[item.focusType] || 'var(--cyan)';
+              return (
+                <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 10, alignItems: 'flex-start' }}>
+                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: `${col}22`, border: `1px solid ${col}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, color: col, flexShrink: 0 }}>
+                    {i + 1}
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{found?.skill.name || item.skillId}</div>
+                    <div style={{ fontSize: 11, color: 'var(--muted)' }}>{item.reasonEs}</div>
+                    <div style={{ fontSize: 10, color: col, fontWeight: 600, marginTop: 2 }}>{item.focusType}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <button className="neon-btn" onClick={() => onDone(result.updatedUser)}>
+          VER PLAN COMPLETO Y EMPEZAR →
+        </button>
+      </div>
+    );
+  }
+
+  if (analyzing) {
+    return (
+      <div className="app-shell" style={{ justifyContent: 'center', alignItems: 'center', gap: 16, textAlign: 'center' }}>
+        <div style={{ width: 60, height: 60, borderRadius: '50%', border: '3px solid var(--cyan)', borderTopColor: 'transparent', animation: 'spin 1s linear infinite' }} />
+        <div>
+          <div style={{ fontWeight: 700, fontSize: 16 }}>Analizando tus respuestas...</div>
+          <div style={{ color: 'var(--muted)', fontSize: 13, marginTop: 4 }}>Gemini está determinando tu nivel y diseñando tu plan personalizado</div>
+        </div>
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       </div>
     );
   }
