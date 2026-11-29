@@ -60,7 +60,6 @@ export default function App() {
   const [apiKey, setApiKeyState] = useState<string>(() => getApiKey());
   const [screen, setScreen] = useState<Screen>('home');
   const [activeSkillId, setActiveSkillId] = useState<string>('');
-  const [showKeyModal, setShowKeyModal] = useState(false);
   const [keyInput, setKeyInput] = useState(apiKey);
 
   // Auth states
@@ -153,25 +152,6 @@ export default function App() {
           {authError && <div style={{ color: 'var(--coral)', fontSize: 12, marginBottom: 10 }}>{authError}</div>}
           <button className="neon-btn" onClick={handleAuth}>{isRegister ? 'EMPEZAR AVENTURA' : 'ENTRAR'}</button>
         </div>
-
-        <button className="outline-btn" style={{ marginTop: 14, justifyContent: 'center' }} onClick={() => setShowKeyModal(true)}>
-          <Key size={16} color={apiKey ? '#00E676' : '#FFB300'} />
-          <span>{apiKey ? 'Gemini API Key Configurada ✓' : 'Configurar Google Gemini API Key (Gratis)'}</span>
-        </button>
-
-        {showKeyModal && (
-          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-            <div className="glass-card" style={{ width: '100%', maxWidth: 400 }}>
-              <h3 style={{ marginTop: 0 }}>Google Gemini API Key</h3>
-              <p style={{ fontSize: 12, color: 'var(--muted)' }}>Se guarda solo en tu celular. Consíguela gratis en aistudio.google.com.</p>
-              <input className="input" placeholder="AIza..." value={keyInput} onChange={(e) => setKeyInput(e.target.value)} style={{ marginBottom: 14 }} />
-              <div style={{ display: 'flex', gap: 10 }}>
-                <button className="outline-btn" style={{ flex: 1, justifyContent: 'center' }} onClick={() => setShowKeyModal(false)}>Cancelar</button>
-                <button className="neon-btn" style={{ flex: 1 }} onClick={() => { saveApiKey(keyInput); setApiKeyState(keyInput.trim()); setShowKeyModal(false); }}>Guardar</button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     );
   }
