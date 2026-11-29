@@ -11,6 +11,17 @@ import { buildLearnerContext, flattenSkills } from './storage';
 const MODEL = 'gemini-3.8-flash';
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
+export async function verifyGeminiApiKey(apiKey: string): Promise<void> {
+  const clean = apiKey.trim();
+  if (!clean) throw new Error('Pega tu API Key primero.');
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}?key=${encodeURIComponent(clean)}`
+  );
+  if (!res.ok) {
+    throw new Error('La API Key no es válida o no tiene acceso a Gemini. Revísala e intenta de nuevo.');
+  }
+}
+
 async function callGeminiJson<T>(
   apiKey: string,
   systemInstruction: string,

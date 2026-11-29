@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   ChevronRight,
+  ExternalLink,
   Flame,
   Key,
   LogOut,
@@ -18,6 +19,7 @@ import {
   generateLessonDrill,
   generatePlacementTest,
   generateStudyPlan,
+  verifyGeminiApiKey,
 } from './services/gemini';
 import {
   calculateAppLevel,
@@ -174,6 +176,24 @@ export default function App() {
     );
   }
 
+  if (!apiKey) {
+    return (
+      <AiStudioSetupScreen
+        userName={user.name}
+        initialKey={keyInput}
+        onVerified={(validKey) => {
+          saveApiKey(validKey);
+          setApiKeyState(validKey);
+          setKeyInput(validKey);
+        }}
+        onLogout={() => {
+          setActiveUserId(null);
+          refreshUser(null);
+        }}
+      />
+    );
+  }
+
   if (screen === 'placement') {
     return <PlacementScreen user={user} apiKey={apiKey} onDone={(updated) => { refreshUser(updated); setScreen('home'); }} onBack={() => setScreen('home')} />;
   }
@@ -201,6 +221,9 @@ export default function App() {
             <span style={{ background: 'rgba(255,179,0,0.18)', color: 'var(--gold)', padding: '6px 10px', borderRadius: 10, fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <Flame size={14} /> {user.streakDays}d
             </span>
+            <button className="outline-btn" style={{ padding: 8 }} title="Cambiar API Key" onClick={() => { saveApiKey(''); setApiKeyState(''); }}>
+              <Key size={16} color="#00E676" />
+            </button>
             <button className="outline-btn" style={{ padding: 8 }} onClick={() => { setActiveUserId(null); refreshUser(null); }}>
               <LogOut size={16} />
             </button>
@@ -566,6 +589,100 @@ function SpeakingScreen({ user, apiKey, onUpdateUser, onBack }: { user: UserProf
             <span style={{ fontSize: 13, color: 'var(--muted)' }}>{listening ? 'Habla ahora... Toca para enviar' : 'Toca para hablar'}</span>
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+function AiStudioSetupScreen({
+  userName,
+  initialKey,
+  onVerified,
+  onLogout,
+}: {
+  userName: string;
+  initialKey: string;
+  onVerified: (key: string) => void;
+  onLogout: () => void;
+}) {
+  const [key, setKey] = useState(initialKey);
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleVerify = async () => {
+    setError('');
+    setChecking(true);
+    try {
+      await verifyGeminiApiKey(key);
+      onVerified(key.trim());
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Error al validar la clave.');
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  return (
+    <div className="app-shell" style={{ justifyContent: 'center', gap: 14 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span style={{ fontSize: 12, color: 'var(--cyan)', fontWeight: 700 }}>BIENVENIDO, {userName.toUpperCase()}</span>
+        <button className="outline-btn" style={{ padding: '6px 10px' }} onClick={onLogout}>
+          <LogOut size={14} /> Cambiar cuenta
+        </button>
+      </div>
+
+      <div style={{ textAlign: 'center', margin: '6px 0' }}>
+        <div style={{ width: 60, height: 60, borderRadius: '50%', margin: '0 auto 10px', background: 'rgba(0,229,255,0.14)', border: '1px solid var(--cyan)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Key size={28} color="#00E5FF" />
+        </div>
+        <h2 style={{ margin: 0, fontSize: 22 }}>Configura Google AI Studio</h2>
+        <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--muted)' }}>
+          Para generar evaluaciones únicas, tu plan de estudio y conversar por voz, conecta tu clave gratuita de Google.
+        </p>
+      </div>
+
+      <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div>
+          <div style={{ fontSize: 12, color: 'var(--cyan)', fontWeight: 800 }}>PASO 1 — Abre Google AI Studio</div>
+          <div style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 8px' }}>
+            Inicia sesión con tu cuenta de Google y acepta los términos si es tu primera vez.
+          </div>
+          <a
+            href="https://aistudio.google.com/apikey"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="outline-btn"
+            style={{ width: '100%', justifyContent: 'center', textDecoration: 'none', borderColor: 'var(--cyan)', color: 'var(--cyan)', fontWeight: 700 }}
+          >
+            <ExternalLink size={16} /> Ir a Google AI Studio (aistudio.google.com)
+          </a>
+        </div>
+
+        <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
+          <div style={{ fontSize: 12, color: 'var(--violet)', fontWeight: 800 }}>PASO 2 — Crea y copia tu API Key</div>
+          <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>
+            Toca <b>"Create API key"</b>, selecciona un proyecto (o crea uno nuevo) y copia la clave que empieza por <code>AIza...</code>.
+          </div>
+        </div>
+
+        <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
+          <div style={{ fontSize: 12, color: 'var(--emerald)', fontWeight: 800, marginBottom: 6 }}>PASO 3 — Pégala aquí abajo</div>
+          <input
+            className="input"
+            placeholder="Pega tu clave AIza..."
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+          />
+          <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 6 }}>
+            Tu clave se guarda únicamente en este teléfono.
+          </div>
+        </div>
+
+        {error && <div style={{ color: 'var(--coral)', fontSize: 12 }}>{error}</div>}
+
+        <button className="neon-btn" disabled={checking || !key.trim()} onClick={handleVerify}>
+          {checking ? 'VERIFICANDO CONEXIÓN...' : 'VERIFICAR Y ENTRAR AL MENÚ'}
+        </button>
       </div>
     </div>
   );
