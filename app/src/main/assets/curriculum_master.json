@@ -1,0 +1,287 @@
+{
+  "version": "1.0.0",
+  "levels": [
+    {
+      "cefr": "A1",
+      "title": "Foundation Explorer",
+      "description": "Supervivencia básica, presentaciones, presente simple y vocabulario cotidiano.",
+      "units": [
+        {
+          "id": "A1_U1",
+          "title": "First Contact & Identity",
+          "skills": [
+            {
+              "id": "A1_U1_S1",
+              "name": "Verb To Be & Introductions",
+              "category": "Grammar & Speaking",
+              "grammarFocus": ["am/is/are", "subject pronouns", "possessive adjectives (my/your)"],
+              "vocabFocus": ["greetings", "countries", "professions", "numbers 1-100"],
+              "speakingMission": "Preséntate a un nuevo colega internacional diciendo tu nombre, país y trabajo.",
+              "xpReward": 60
+            },
+            {
+              "id": "A1_U1_S2",
+              "name": "Daily Routines (Present Simple)",
+              "category": "Grammar & Listening",
+              "grammarFocus": ["present simple affirmative/negative", "third person -s", "adverbs of frequency"],
+              "vocabFocus": ["time expressions", "morning routine", "days of the week"],
+              "speakingMission": "Describe tu rutina de la mañana y pregunta a la IA por la suya.",
+              "xpReward": 70
+            },
+            {
+              "id": "A1_U1_S3",
+              "name": "Café & Ordering Food",
+              "category": "Speaking Survival",
+              "grammarFocus": ["Can I have...", "I would like...", "countable vs uncountable basics"],
+              "vocabFocus": ["coffee", "pastries", "prices", "polite requests"],
+              "speakingMission": "Pide un café y un desayuno en una cafetería de Londres y pregunta el precio.",
+              "xpReward": 80
+            }
+          ]
+        },
+        {
+          "id": "A1_U2",
+          "title": "City & Everyday Actions",
+          "skills": [
+            {
+              "id": "A1_U2_S1",
+              "name": "There is / There are & Directions",
+              "category": "Grammar & Speaking",
+              "grammarFocus": ["there is/are", "prepositions of place (next to, across, behind)", "imperatives"],
+              "vocabFocus": ["city places", "street directions", "transport"],
+              "speakingMission": "Pregunta cómo llegar a la estación de metro y confirma las indicaciones.",
+              "xpReward": 75
+            },
+            {
+              "id": "A1_U2_S2",
+              "name": "Actions Right Now (Present Continuous)",
+              "category": "Grammar & Listening",
+              "grammarFocus": ["be + verb-ing", "Wh- questions in present continuous"],
+              "vocabFocus": ["everyday actions", "weather", "clothing"],
+              "speakingMission": "Describe qué estás haciendo ahora mismo y qué ropa llevas puesta.",
+              "xpReward": 75
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cefr": "A2",
+      "title": "Social Navigator",
+      "description": "Experiencias pasadas, planes futuros, comparaciones y conversaciones prácticas.",
+      "units": [
+        {
+          "id": "A2_U1",
+          "title": "Stories & Past Events",
+          "skills": [
+            {
+              "id": "A2_U1_S1",
+              "name": "Past Simple (Regular & Irregular)",
+              "category": "Grammar & Speaking",
+              "grammarFocus": ["did/didn't", "irregular past verbs", "time markers (yesterday, ago, last)"],
+              "vocabFocus": ["travel", "weekend activities", "emotions"],
+              "speakingMission": "Cuenta qué hiciste el fin de semana pasado y responde 2 preguntas de seguimiento.",
+              "xpReward": 90
+            },
+            {
+              "id": "A2_U1_S2",
+              "name": "Comparisons & Preferences",
+              "category": "Grammar & Vocabulary",
+              "grammarFocus": ["comparatives (-er / more)", "superlatives (-est / most)", "as...as"],
+              "vocabFocus": ["adjectives", "technology", "cities", "food"],
+              "speakingMission": "Compara dos ciudades o dos teléfonos explicando cuál prefieres y por qué.",
+              "xpReward": 85
+            }
+          ]
+        },
+        {
+          "id": "A2_U2",
+          "title": "Future Plans & Health",
+          "skills": [
+            {
+              "id": "A2_U2_S1",
+              "name": "Going to vs Will",
+              "category": "Grammar & Speaking",
+              "grammarFocus": ["be going to for intentions", "will for spontaneous decisions/promises"],
+              "vocabFocus": ["goals", "calendar", "invitations"],
+              "speakingMission": "Organiza una salida con un amigo para el sábado proponiendo hora y lugar.",
+              "xpReward": 95
+            },
+            {
+              "id": "A2_U2_S2",
+              "name": "Airport & Hotel Check-in",
+              "category": "Speaking Survival",
+              "grammarFocus": ["polite modals (could/may)", "have to / need to"],
+              "vocabFocus": ["luggage", "boarding pass", "reservation", "room issues"],
+              "speakingMission": "Haz check-in en un hotel y reporta un problema menor con tu habitación.",
+              "xpReward": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cefr": "B1",
+      "title": "Independent Speaker",
+      "description": "Fluidez en situaciones reales, experiencias de vida, opiniones y conectores.",
+      "units": [
+        {
+          "id": "B1_U1",
+          "title": "Life Experience & Storytelling",
+          "skills": [
+            {
+              "id": "B1_U1_S1",
+              "name": "Present Perfect vs Past Simple",
+              "category": "Grammar & Speaking",
+              "grammarFocus": ["have/has + past participle", "ever/never/already/yet/since/for"],
+              "vocabFocus": ["achievements", "work experience", "hobbies"],
+              "speakingMission": "Habla sobre una experiencia memorable que hayas vivido y cuándo ocurrió exactamente.",
+              "xpReward": 110
+            },
+            {
+              "id": "B1_U1_S2",
+              "name": "Past Continuous & Interrupted Actions",
+              "category": "Grammar & Listening",
+              "grammarFocus": ["was/were + -ing + when/while + past simple"],
+              "vocabFocus": ["storytelling connectors", "unexpected events"],
+              "speakingMission": "Narra una anécdota graciosa o inesperada que te pasó mientras hacías otra cosa.",
+              "xpReward": 110
+            }
+          ]
+        },
+        {
+          "id": "B1_U2",
+          "title": "Hypotheses & Opinions",
+          "skills": [
+            {
+              "id": "B1_U2_S1",
+              "name": "First & Second Conditionals",
+              "category": "Grammar & Speaking",
+              "grammarFocus": ["If + present, will...", "If + past, would..."],
+              "vocabFocus": ["advice", "dilemmas", "lifestyle choices"],
+              "speakingMission": "Responde qué harías si ganaras un viaje gratis a cualquier país del mundo.",
+              "xpReward": 120
+            },
+            {
+              "id": "B1_U2_S2",
+              "name": "Essential Phrasal Verbs",
+              "category": "Vocabulary & Speaking",
+              "grammarFocus": ["separable vs inseparable phrasal verbs"],
+              "vocabFocus": ["give up", "figure out", "look forward to", "run out of", "get along"],
+              "speakingMission": "Usa al menos 3 phrasal verbs hablando sobre un proyecto o meta personal.",
+              "xpReward": 120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cefr": "B2",
+      "title": "Confident Communicator",
+      "description": "Debates, inglés profesional, estructuras complejas y comprensión rápida.",
+      "units": [
+        {
+          "id": "B2_U1",
+          "title": "Professional & Persuasive English",
+          "skills": [
+            {
+              "id": "B2_U1_S1",
+              "name": "Passive Voice & Formal Reporting",
+              "category": "Grammar & Writing/Speaking",
+              "grammarFocus": ["passive across tenses", "causative have/get something done"],
+              "vocabFocus": ["business", "technology", "processes"],
+              "speakingMission": "Explica cómo se desarrolla un producto o proyecto en tu trabajo/estudio usando voz pasiva.",
+              "xpReward": 135
+            },
+            {
+              "id": "B2_U1_S2",
+              "name": "Job Interview & Negotiation",
+              "category": "Speaking Mastery",
+              "grammarFocus": ["indirect questions", "hedging (It seems that, I'd say)"],
+              "vocabFocus": ["strengths", "leadership", "salary", "conflict resolution"],
+              "speakingMission": "Simula una entrevista de trabajo respondiendo cuál es tu mayor logro y cómo manejas presión.",
+              "xpReward": 145
+            }
+          ]
+        },
+        {
+          "id": "B2_U2",
+          "title": "Complex Clauses & Regrets",
+          "skills": [
+            {
+              "id": "B2_U2_S1",
+              "name": "Third Conditional & Wish/If Only",
+              "category": "Grammar & Speaking",
+              "grammarFocus": ["If + past perfect, would have + pp", "wish + past / past perfect"],
+              "vocabFocus": ["retrospection", "decision making", "lessons learned"],
+              "speakingMission": "Reflexiona sobre una decisión del pasado y cómo habría cambiado tu presente.",
+              "xpReward": 140
+            },
+            {
+              "id": "B2_U2_S2",
+              "name": "Modals of Deduction (Past & Present)",
+              "category": "Grammar & Listening",
+              "grammarFocus": ["must have", "might have", "can't have", "should have"],
+              "vocabFocus": ["mystery", "evidence", "speculation"],
+              "speakingMission": "Analiza una situación misteriosa planteada por la IA y deduce qué pudo haber pasado.",
+              "xpReward": 140
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cefr": "C1",
+      "title": "Executive & Nuanced",
+      "description": "Expresión idiomática avanzada, inversión gramatical, argumentación sólida.",
+      "units": [
+        {
+          "id": "C1_U1",
+          "title": "Rhetoric & Advanced Syntax",
+          "skills": [
+            {
+              "id": "C1_U1_S1",
+              "name": "Inversion & Cleft Sentences",
+              "category": "Grammar & Speaking",
+              "grammarFocus": ["Not only did...", "Seldom have I...", "What I appreciate is..."],
+              "vocabFocus": ["emphasis", "formal discourse", "persuasion"],
+              "speakingMission": "Defiende una postura sobre IA o educación usando al menos una oración hendida o inversión.",
+              "xpReward": 160
+            },
+            {
+              "id": "C1_U1_S2",
+              "name": "Mixed Conditionals & Nuance",
+              "category": "Grammar & Speaking",
+              "grammarFocus": ["mixed 2nd/3rd conditionals", "subjunctive triggers"],
+              "vocabFocus": ["long-term consequences", "policy", "strategy"],
+              "speakingMission": "Debate cómo un evento histórico o personal pasado afecta el presente usando condicionales mixtos.",
+              "xpReward": 165
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cefr": "C2",
+      "title": "Mastery & Native-Like Precision",
+      "description": "Matices culturales, humor, modismos sutiles y precisión retórica total.",
+      "units": [
+        {
+          "id": "C2_U1",
+          "title": "Pragmatics, Idioms & Wit",
+          "skills": [
+            {
+              "id": "C2_U1_S1",
+              "name": "Subtle Idioms, Irony & Register Shifting",
+              "category": "Speaking Mastery",
+              "grammarFocus": ["ellipsis & substitution", "participle clauses", "register adaptation"],
+              "vocabFocus": ["idiomatic expressions", "diplomatic disagreement", "colloquial vs academic"],
+              "speakingMission": "Cambia de registro formal a coloquial en un roleplay de crisis ejecutiva con humor diplomático.",
+              "xpReward": 200
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
